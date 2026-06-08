@@ -1,0 +1,1039 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pulse — Health Monitoring</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&family=DM+Mono:wght@300;400&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #f7f6f3;
+    --surface: #ffffff;
+    --surface2: #f0efe9;
+    --text-primary: #111110;
+    --text-secondary: #6b6a65;
+    --text-muted: #a09f9a;
+    --accent: #1a1a18;
+    --accent-green: #2d6a4f;
+    --accent-green-light: #e8f5ee;
+    --accent-amber: #92400e;
+    --accent-amber-light: #fef3c7;
+    --accent-blue: #1e3a5f;
+    --accent-blue-light: #e8f0fb;
+    --accent-red: #7f1d1d;
+    --accent-red-light: #fef2f2;
+    --border: rgba(17,17,16,0.08);
+    --border-hover: rgba(17,17,16,0.15);
+    --nav-h: 64px;
+    --radius: 16px;
+    --radius-sm: 10px;
+    --font: 'DM Sans', sans-serif;
+    --font-mono: 'DM Mono', monospace;
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: var(--font);
+    background: var(--bg);
+    color: var(--text-primary);
+    font-size: 16px;
+    line-height: 1.6;
+    min-height: 100vh;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* NAV */
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    height: var(--nav-h);
+    background: rgba(247,246,243,0.85);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 max(24px, calc((100vw - 1200px)/2));
+    z-index: 100;
+  }
+
+  .nav-logo {
+    font-size: 18px;
+    font-weight: 500;
+    letter-spacing: -0.5px;
+    color: var(--text-primary);
+    text-decoration: none;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .logo-dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: var(--accent-green);
+    display: inline-block;
+  }
+
+  .nav-links {
+    display: flex;
+    align-items: center;
+    gap: 32px;
+    list-style: none;
+  }
+
+  .nav-links a {
+    font-size: 14px;
+    font-weight: 400;
+    color: var(--text-secondary);
+    text-decoration: none;
+    transition: color 0.2s;
+  }
+
+  .nav-links a:hover { color: var(--text-primary); }
+
+  .nav-cta {
+    background: var(--text-primary);
+    color: #f7f6f3 !important;
+    padding: 8px 20px;
+    border-radius: 100px;
+    font-weight: 500 !important;
+    font-size: 14px !important;
+    transition: opacity 0.2s !important;
+  }
+
+  .nav-cta:hover { opacity: 0.8; color: #f7f6f3 !important; }
+
+  /* LAYOUT */
+  main { padding-top: var(--nav-h); }
+
+  section {
+    padding: 100px max(24px, calc((100vw - 1200px)/2));
+  }
+
+  /* HERO */
+  .hero {
+    min-height: calc(100vh - var(--nav-h));
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 64px;
+    align-items: center;
+    padding-top: 80px;
+    padding-bottom: 80px;
+  }
+
+  .hero-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--accent-green);
+    background: var(--accent-green-light);
+    padding: 5px 12px;
+    border-radius: 100px;
+    margin-bottom: 24px;
+  }
+
+  .hero h1 {
+    font-size: clamp(40px, 5vw, 64px);
+    font-weight: 300;
+    line-height: 1.1;
+    letter-spacing: -2px;
+    color: var(--text-primary);
+    margin-bottom: 24px;
+  }
+
+  .hero h1 em {
+    font-style: italic;
+    font-weight: 300;
+    color: var(--text-secondary);
+  }
+
+  .hero-sub {
+    font-size: 18px;
+    font-weight: 300;
+    color: var(--text-secondary);
+    line-height: 1.7;
+    margin-bottom: 40px;
+    max-width: 440px;
+  }
+
+  .hero-actions {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+
+  .btn-primary {
+    background: var(--text-primary);
+    color: #f7f6f3;
+    padding: 14px 28px;
+    border-radius: 100px;
+    font-size: 15px;
+    font-weight: 500;
+    font-family: var(--font);
+    border: none;
+    cursor: pointer;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    transition: opacity 0.2s;
+  }
+
+  .btn-primary:hover { opacity: 0.8; }
+
+  .btn-ghost {
+    color: var(--text-secondary);
+    font-size: 15px;
+    font-weight: 400;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: color 0.2s;
+  }
+
+  .btn-ghost:hover { color: var(--text-primary); }
+
+  /* HERO CARD */
+  .hero-visual {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .dashboard-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 24px;
+    transition: border-color 0.2s;
+  }
+
+  .dashboard-card:hover { border-color: var(--border-hover); }
+
+  .card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 20px;
+  }
+
+  .card-label {
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+  }
+
+  .card-badge {
+    font-size: 11px;
+    font-weight: 500;
+    padding: 3px 10px;
+    border-radius: 100px;
+  }
+
+  .badge-green { background: var(--accent-green-light); color: var(--accent-green); }
+  .badge-amber { background: var(--accent-amber-light); color: var(--accent-amber); }
+  .badge-blue  { background: var(--accent-blue-light);  color: var(--accent-blue);  }
+  .badge-red   { background: var(--accent-red-light);   color: var(--accent-red);   }
+
+  .metric-large {
+    font-size: 48px;
+    font-weight: 300;
+    letter-spacing: -2px;
+    line-height: 1;
+    color: var(--text-primary);
+    margin-bottom: 4px;
+  }
+
+  .metric-unit {
+    font-size: 18px;
+    font-weight: 300;
+    color: var(--text-muted);
+    margin-left: 4px;
+  }
+
+  .metric-sub {
+    font-size: 13px;
+    color: var(--text-muted);
+    margin-top: 6px;
+  }
+
+  /* SPARKLINE */
+  .sparkline-wrap {
+    margin-top: 20px;
+    height: 48px;
+    display: flex;
+    align-items: flex-end;
+    gap: 3px;
+  }
+
+  .spark-bar {
+    flex: 1;
+    background: var(--surface2);
+    border-radius: 3px;
+    transition: background 0.2s;
+  }
+
+  .spark-bar.active { background: var(--text-primary); }
+  .spark-bar:hover { background: var(--text-secondary); }
+
+  /* MINI GRID */
+  .mini-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+  }
+
+  .mini-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 16px;
+  }
+
+  .mini-metric {
+    font-size: 28px;
+    font-weight: 300;
+    letter-spacing: -1px;
+    line-height: 1;
+    margin: 8px 0 2px;
+  }
+
+  .mini-label {
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+  }
+
+  /* ACTIVITY SECTION */
+  .section-label {
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    margin-bottom: 16px;
+  }
+
+  .section-title {
+    font-size: clamp(32px, 4vw, 48px);
+    font-weight: 300;
+    letter-spacing: -1.5px;
+    line-height: 1.15;
+    margin-bottom: 16px;
+  }
+
+  .section-sub {
+    font-size: 17px;
+    font-weight: 300;
+    color: var(--text-secondary);
+    max-width: 500px;
+    line-height: 1.7;
+  }
+
+  /* ACTIVITIES GRID */
+  .activities {
+    padding-top: 40px;
+  }
+
+  .activities-header {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 64px;
+    align-items: end;
+    margin-bottom: 56px;
+  }
+
+  .activity-cards {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+  }
+
+  .activity-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 28px 24px;
+    cursor: pointer;
+    transition: border-color 0.2s, transform 0.2s;
+    text-decoration: none;
+    color: inherit;
+    display: block;
+  }
+
+  .activity-card:hover {
+    border-color: var(--border-hover);
+    transform: translateY(-2px);
+  }
+
+  .activity-icon {
+    width: 44px; height: 44px;
+    border-radius: var(--radius-sm);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+    margin-bottom: 20px;
+  }
+
+  .icon-run    { background: var(--accent-green-light); }
+  .icon-gym    { background: var(--accent-amber-light); }
+  .icon-cycle  { background: var(--accent-blue-light); }
+  .icon-swim   { background: #e0f2fe; }
+  .icon-yoga   { background: #fdf4ff; }
+  .icon-walk   { background: #f0fdf4; }
+
+  .activity-name {
+    font-size: 15px;
+    font-weight: 500;
+    margin-bottom: 6px;
+  }
+
+  .activity-desc {
+    font-size: 13px;
+    color: var(--text-muted);
+    line-height: 1.5;
+  }
+
+  /* STATS ROW */
+  .stats-row {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    divide: var(--border);
+    overflow: hidden;
+    margin-top: 56px;
+  }
+
+  .stat-cell {
+    padding: 36px 32px;
+    border-right: 1px solid var(--border);
+  }
+
+  .stat-cell:last-child { border-right: none; }
+
+  .stat-num {
+    font-size: 40px;
+    font-weight: 300;
+    letter-spacing: -1.5px;
+    line-height: 1;
+    margin-bottom: 6px;
+  }
+
+  .stat-label {
+    font-size: 13px;
+    color: var(--text-muted);
+  }
+
+  /* FEATURES */
+  .features {
+    background: var(--text-primary);
+    color: #f7f6f3;
+    border-radius: 24px;
+    margin: 0 max(24px, calc((100vw - 1200px)/2));
+    padding: 80px;
+  }
+
+  .features-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 48px;
+    margin-top: 56px;
+  }
+
+  .feature-num {
+    font-size: 11px;
+    font-weight: 500;
+    font-family: var(--font-mono);
+    color: rgba(247,246,243,0.3);
+    margin-bottom: 20px;
+    letter-spacing: 0.1em;
+  }
+
+  .feature-title {
+    font-size: 19px;
+    font-weight: 400;
+    letter-spacing: -0.3px;
+    margin-bottom: 10px;
+    color: #f7f6f3;
+  }
+
+  .feature-desc {
+    font-size: 14px;
+    font-weight: 300;
+    color: rgba(247,246,243,0.55);
+    line-height: 1.7;
+  }
+
+  .feature-divider {
+    width: 24px;
+    height: 1px;
+    background: rgba(247,246,243,0.2);
+    margin-bottom: 20px;
+  }
+
+  /* TRACKER SECTION */
+  .tracker-section {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 64px;
+    align-items: center;
+  }
+
+  .tracker-visual {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .progress-item {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 18px 20px;
+  }
+
+  .progress-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+  }
+
+  .progress-name {
+    font-size: 14px;
+    font-weight: 500;
+  }
+
+  .progress-pct {
+    font-size: 13px;
+    font-family: var(--font-mono);
+    color: var(--text-muted);
+  }
+
+  .progress-bar-bg {
+    height: 4px;
+    background: var(--surface2);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+
+  .progress-bar-fill {
+    height: 100%;
+    border-radius: 2px;
+    background: var(--text-primary);
+    transition: width 1s ease;
+  }
+
+  .progress-bar-fill.green { background: var(--accent-green); }
+  .progress-bar-fill.amber { background: #d97706; }
+  .progress-bar-fill.blue  { background: var(--accent-blue); }
+
+  /* TESTIMONIAL */
+  .testimonial-section {
+    padding-top: 40px;
+    padding-bottom: 100px;
+  }
+
+  .testimonials {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+    margin-top: 48px;
+  }
+
+  .testimonial-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 28px;
+  }
+
+  .testimonial-text {
+    font-size: 15px;
+    font-weight: 300;
+    line-height: 1.7;
+    color: var(--text-secondary);
+    margin-bottom: 24px;
+  }
+
+  .testimonial-author {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .author-avatar {
+    width: 36px; height: 36px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+    font-weight: 500;
+    flex-shrink: 0;
+  }
+
+  .av-green { background: var(--accent-green-light); color: var(--accent-green); }
+  .av-blue  { background: var(--accent-blue-light);  color: var(--accent-blue);  }
+  .av-amber { background: var(--accent-amber-light); color: var(--accent-amber); }
+
+  .author-name {
+    font-size: 14px;
+    font-weight: 500;
+  }
+
+  .author-role {
+    font-size: 12px;
+    color: var(--text-muted);
+  }
+
+  /* CTA SECTION */
+  .cta-section {
+    text-align: center;
+    padding-top: 40px;
+    padding-bottom: 120px;
+  }
+
+  .cta-section h2 {
+    font-size: clamp(36px, 5vw, 60px);
+    font-weight: 300;
+    letter-spacing: -2px;
+    line-height: 1.1;
+    margin-bottom: 20px;
+  }
+
+  .cta-section p {
+    font-size: 18px;
+    font-weight: 300;
+    color: var(--text-secondary);
+    margin-bottom: 40px;
+  }
+
+  /* FOOTER */
+  footer {
+    border-top: 1px solid var(--border);
+    padding: 32px max(24px, calc((100vw - 1200px)/2));
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+
+  .footer-brand {
+    font-size: 15px;
+    font-weight: 500;
+    letter-spacing: -0.3px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .footer-links {
+    display: flex;
+    gap: 24px;
+    list-style: none;
+  }
+
+  .footer-links a {
+    font-size: 13px;
+    color: var(--text-muted);
+    text-decoration: none;
+    transition: color 0.2s;
+  }
+
+  .footer-links a:hover { color: var(--text-primary); }
+
+  .footer-copy {
+    font-size: 12px;
+    color: var(--text-muted);
+  }
+
+  /* ANIMATIONS */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .fade-up {
+    animation: fadeUp 0.6s ease forwards;
+  }
+
+  .fade-up-d1 { animation-delay: 0.1s; opacity: 0; }
+  .fade-up-d2 { animation-delay: 0.2s; opacity: 0; }
+  .fade-up-d3 { animation-delay: 0.3s; opacity: 0; }
+  .fade-up-d4 { animation-delay: 0.4s; opacity: 0; }
+
+  @keyframes pulse-dot {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.3; }
+  }
+
+  .logo-dot { animation: pulse-dot 2.4s ease-in-out infinite; }
+
+  /* RESPONSIVE */
+  @media (max-width: 900px) {
+    .hero { grid-template-columns: 1fr; gap: 48px; }
+    .activities-header { grid-template-columns: 1fr; gap: 24px; }
+    .activity-cards { grid-template-columns: repeat(2, 1fr); }
+    .stats-row { grid-template-columns: repeat(2, 1fr); }
+    .stats-row .stat-cell:nth-child(2) { border-right: none; }
+    .stats-row .stat-cell:nth-child(3) { border-top: 1px solid var(--border); }
+    .features { padding: 48px 32px; margin: 0 16px; }
+    .features-grid { grid-template-columns: 1fr; gap: 32px; }
+    .tracker-section { grid-template-columns: 1fr; }
+    .testimonials { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <a class="nav-logo" href="#">
+    <span class="logo-dot"></span>
+    Pulse
+  </a>
+  <ul class="nav-links">
+    <li><a href="#activities">Activities</a></li>
+    <li><a href="#features">Features</a></li>
+    <li><a href="#progress">Progress</a></li>
+    <li><a href="#" class="nav-cta">Get started</a></li>
+  </ul>
+</nav>
+
+<main>
+
+  <!-- HERO -->
+  <section class="hero">
+    <div>
+      <div class="hero-tag fade-up fade-up-d1">
+        <span style="width:6px;height:6px;border-radius:50%;background:currentColor;display:inline-block;"></span>
+        Health monitoring
+      </div>
+      <h1 class="fade-up fade-up-d2">
+        Move better.<br>
+        <em>Live longer.</em>
+      </h1>
+      <p class="hero-sub fade-up fade-up-d3">
+        Track your runs, gym sessions, and daily wellness in one clean, distraction-free dashboard. Built for people who take their health seriously.
+      </p>
+      <div class="hero-actions fade-up fade-up-d4">
+        <a href="#" class="btn-primary">Start for free →</a>
+        <a href="#features" class="btn-ghost">See how it works</a>
+      </div>
+    </div>
+
+    <div class="hero-visual fade-up fade-up-d3">
+      <div class="dashboard-card">
+        <div class="card-header">
+          <span class="card-label">Heart rate</span>
+          <span class="card-badge badge-green">● Active</span>
+        </div>
+        <div>
+          <span class="metric-large">74<span class="metric-unit">bpm</span></span>
+          <p class="metric-sub">Resting average — last 7 days</p>
+        </div>
+        <div class="sparkline-wrap" id="heartbar"></div>
+      </div>
+
+      <div class="mini-grid">
+        <div class="mini-card">
+          <div class="mini-label">Steps today</div>
+          <div class="mini-metric">8,241</div>
+          <span class="card-badge badge-blue" style="font-size:11px;">82% of goal</span>
+        </div>
+        <div class="mini-card">
+          <div class="mini-label">Calories</div>
+          <div class="mini-metric">1,840</div>
+          <span class="card-badge badge-amber" style="font-size:11px;">−260 kcal</span>
+        </div>
+        <div class="mini-card">
+          <div class="mini-label">Sleep</div>
+          <div class="mini-metric">7.2<span style="font-size:14px;font-weight:300;color:var(--text-muted);">h</span></div>
+          <span class="card-badge badge-green" style="font-size:11px;">Good quality</span>
+        </div>
+        <div class="mini-card">
+          <div class="mini-label">VO₂ Max</div>
+          <div class="mini-metric">48.3</div>
+          <span class="card-badge badge-green" style="font-size:11px;">Above average</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ACTIVITIES -->
+  <section id="activities" class="activities">
+    <div class="activities-header">
+      <div>
+        <p class="section-label">Activities</p>
+        <h2 class="section-title">Every workout,<br>tracked perfectly</h2>
+      </div>
+      <p class="section-sub">From morning runs to evening lifts — Pulse captures every rep, step, and stroke with precision and clarity.</p>
+    </div>
+
+    <div class="activity-cards">
+      <a class="activity-card" href="#">
+        <div class="activity-icon icon-run">🏃</div>
+        <div class="activity-name">Running</div>
+        <div class="activity-desc">Pace, distance, elevation and heart rate zones tracked in real time.</div>
+      </a>
+      <a class="activity-card" href="#">
+        <div class="activity-icon icon-gym">🏋️</div>
+        <div class="activity-name">Gym & Strength</div>
+        <div class="activity-desc">Log sets, reps, and weights. Watch your progressive overload build week on week.</div>
+      </a>
+      <a class="activity-card" href="#">
+        <div class="activity-icon icon-cycle">🚴</div>
+        <div class="activity-name">Cycling</div>
+        <div class="activity-desc">Power output, cadence, and route mapping for every ride.</div>
+      </a>
+      <a class="activity-card" href="#">
+        <div class="activity-icon icon-swim">🏊</div>
+        <div class="activity-name">Swimming</div>
+        <div class="activity-desc">Stroke detection, lap counting, and SWOLF score for pool and open water.</div>
+      </a>
+      <a class="activity-card" href="#">
+        <div class="activity-icon icon-yoga">🧘</div>
+        <div class="activity-name">Yoga & Recovery</div>
+        <div class="activity-desc">Guided breathing, HRV tracking and recovery score after every session.</div>
+      </a>
+      <a class="activity-card" href="#">
+        <div class="activity-icon icon-walk">🚶</div>
+        <div class="activity-name">Walking & Hiking</div>
+        <div class="activity-desc">Daily step goals, trail maps, and altitude tracking for outdoor adventures.</div>
+      </a>
+    </div>
+
+    <div class="stats-row">
+      <div class="stat-cell">
+        <div class="stat-num">2.4M</div>
+        <div class="stat-label">Workouts logged</div>
+      </div>
+      <div class="stat-cell">
+        <div class="stat-num">180k</div>
+        <div class="stat-label">Active users</div>
+      </div>
+      <div class="stat-cell">
+        <div class="stat-num">98%</div>
+        <div class="stat-label">Uptime reliability</div>
+      </div>
+      <div class="stat-cell">
+        <div class="stat-num">4.9★</div>
+        <div class="stat-label">Average app rating</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FEATURES -->
+  <div id="features">
+    <div class="features">
+      <p class="section-label" style="color:rgba(247,246,243,0.4);">Features</p>
+      <h2 class="section-title" style="color:#f7f6f3;max-width:480px;">Everything your body needs to know</h2>
+      <div class="features-grid">
+        <div>
+          <div class="feature-num">01</div>
+          <div class="feature-divider"></div>
+          <div class="feature-title">Real-time biometrics</div>
+          <div class="feature-desc">Continuous heart rate, SpO₂, and skin temperature monitoring — displayed cleanly, without clutter.</div>
+        </div>
+        <div>
+          <div class="feature-num">02</div>
+          <div class="feature-divider"></div>
+          <div class="feature-title">AI recovery scoring</div>
+          <div class="feature-desc">Our model analyses HRV, sleep quality, and training load to tell you exactly when your body is ready to perform.</div>
+        </div>
+        <div>
+          <div class="feature-num">03</div>
+          <div class="feature-divider"></div>
+          <div class="feature-title">Adaptive weekly plans</div>
+          <div class="feature-desc">Plans that evolve with your progress, energy levels, and schedule — never the same routine twice.</div>
+        </div>
+        <div>
+          <div class="feature-num">04</div>
+          <div class="feature-divider"></div>
+          <div class="feature-title">Nutrition syncing</div>
+          <div class="feature-desc">Connect with your favourite food tracker to balance calories burned against fuel consumed, automatically.</div>
+        </div>
+        <div>
+          <div class="feature-num">05</div>
+          <div class="feature-divider"></div>
+          <div class="feature-title">Long-term trends</div>
+          <div class="feature-desc">Weekly, monthly, and yearly views reveal patterns in your health that short-term data simply cannot show.</div>
+        </div>
+        <div>
+          <div class="feature-num">06</div>
+          <div class="feature-divider"></div>
+          <div class="feature-title">Private by design</div>
+          <div class="feature-desc">Your health data is yours. End-to-end encrypted, never sold, never shared without your explicit consent.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PROGRESS TRACKER -->
+  <section id="progress" class="tracker-section">
+    <div>
+      <p class="section-label">Weekly progress</p>
+      <h2 class="section-title">Goals you can actually see moving</h2>
+      <p class="section-sub">Visual, honest progress tracking that keeps you motivated without overwhelming you with numbers.</p>
+    </div>
+
+    <div class="tracker-visual">
+      <div class="progress-item">
+        <div class="progress-top">
+          <span class="progress-name">Weekly run distance</span>
+          <span class="progress-pct">34.2 / 40 km</span>
+        </div>
+        <div class="progress-bar-bg">
+          <div class="progress-bar-fill green" style="width:85%"></div>
+        </div>
+      </div>
+      <div class="progress-item">
+        <div class="progress-top">
+          <span class="progress-name">Strength sessions</span>
+          <span class="progress-pct">3 / 4 sessions</span>
+        </div>
+        <div class="progress-bar-bg">
+          <div class="progress-bar-fill amber" style="width:75%"></div>
+        </div>
+      </div>
+      <div class="progress-item">
+        <div class="progress-top">
+          <span class="progress-name">Active minutes</span>
+          <span class="progress-pct">312 / 420 min</span>
+        </div>
+        <div class="progress-bar-bg">
+          <div class="progress-bar-fill blue" style="width:74%"></div>
+        </div>
+      </div>
+      <div class="progress-item">
+        <div class="progress-top">
+          <span class="progress-name">Daily steps average</span>
+          <span class="progress-pct">9,140 / 10,000</span>
+        </div>
+        <div class="progress-bar-bg">
+          <div class="progress-bar-fill" style="width:91%"></div>
+        </div>
+      </div>
+      <div class="progress-item">
+        <div class="progress-top">
+          <span class="progress-name">Sleep consistency</span>
+          <span class="progress-pct">5 / 7 nights on target</span>
+        </div>
+        <div class="progress-bar-bg">
+          <div class="progress-bar-fill green" style="width:71%"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TESTIMONIALS -->
+  <section class="testimonial-section">
+    <p class="section-label">What people say</p>
+    <h2 class="section-title">Trusted by athletes<br>and everyday movers</h2>
+
+    <div class="testimonials">
+      <div class="testimonial-card">
+        <p class="testimonial-text">"Pulse completely changed how I approach training. The recovery scoring alone has saved me from overtraining multiple times."</p>
+        <div class="testimonial-author">
+          <div class="author-avatar av-green">JM</div>
+          <div>
+            <div class="author-name">James Mercer</div>
+            <div class="author-role">Marathon runner, London</div>
+          </div>
+        </div>
+      </div>
+      <div class="testimonial-card">
+        <p class="testimonial-text">"I've tried every health app out there. Pulse is the only one that actually feels calm to use. The design doesn't get in the way."</p>
+        <div class="testimonial-author">
+          <div class="author-avatar av-blue">SK</div>
+          <div>
+            <div class="author-name">Sara Khan</div>
+            <div class="author-role">Personal trainer, Manchester</div>
+          </div>
+        </div>
+      </div>
+      <div class="testimonial-card">
+        <p class="testimonial-text">"The trend analysis showed me I was sleeping far less than I thought. Three months later my gym numbers are the best they've ever been."</p>
+        <div class="testimonial-author">
+          <div class="author-avatar av-amber">DP</div>
+          <div>
+            <div class="author-name">Daniel Park</div>
+            <div class="author-role">CrossFit athlete, Birmingham</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA -->
+  <section class="cta-section">
+    <h2>Ready to start moving<br><em style="font-style:italic;font-weight:300;color:var(--text-secondary);">with purpose?</em></h2>
+    <p>Join 180,000 people already tracking their health with Pulse.</p>
+    <a href="#" class="btn-primary" style="font-size:16px;padding:16px 36px;">Create your free account →</a>
+  </section>
+
+</main>
+
+<footer>
+  <div class="footer-brand">
+    <span class="logo-dot" style="animation:none;background:var(--accent-green);"></span>
+    Pulse
+  </div>
+  <ul class="footer-links">
+    <li><a href="#">Privacy</a></li>
+    <li><a href="#">Terms</a></li>
+    <li><a href="#">Support</a></li>
+    <li><a href="#">Blog</a></li>
+  </ul>
+  <div class="footer-copy">© 2026 Pulse Health. All rights reserved.</div>
+</footer>
+
+<script>
+  const bars = document.getElementById('heartbar');
+  const heights = [28,35,22,40,32,48,30,44,36,38,42,34,26,48,36];
+  heights.forEach((h, i) => {
+    const b = document.createElement('div');
+    b.className = 'spark-bar' + (i === heights.length - 1 ? ' active' : '');
+    b.style.height = h + 'px';
+    bars.appendChild(b);
+  });
+
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        e.target.querySelectorAll('.progress-bar-fill').forEach(bar => {
+          const w = bar.style.width;
+          bar.style.width = '0';
+          setTimeout(() => { bar.style.width = w; }, 100);
+        });
+        observer.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.3 });
+
+  const trackerSection = document.getElementById('progress');
+  if (trackerSection) observer.observe(trackerSection);
+</script>
+</body>
+</html>
